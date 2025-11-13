@@ -2,11 +2,16 @@
 	def is_alpine:
 		env.variant | startswith("alpine")
 	;
+	def is_stable_slim:
+		env.variant == "stable-slim"
+	;
 	def alpine_version:
 		env.variant | ltrimstr("alpine")
 -}}
 {{ if is_alpine then ( -}}
 FROM alpine:{{ alpine_version }} AS build
+{{ ) elif is_stable_slim then ( -}}
+FROM debian:stable-slim AS build
 {{ ) else ( -}}
 FROM buildpack-deps:{{ env.variant }}-scm AS build
 {{ ) end -}}
@@ -73,6 +78,16 @@ RUN set -eux; \
 {{ ) end -}}
 	; \
 	arch="$(apk --print-arch)"; \
+{{ ) elif is_stable_slim then ( -}}
+	apt-get update; \
+	apt-get install -y --no-install-recommends \
+		ca-certificates \
+		dirmngr \
+		gnupg \
+		wget \
+	; \
+	rm -rf /var/lib/apt/lists/*; \
+	arch="$(dpkg --print-architecture)"; arch="${arch##*-}"; \
 {{ ) else ( -}}
 	arch="$(dpkg --print-architecture)"; arch="${arch##*-}"; \
 {{ ) end -}}
@@ -212,6 +227,28 @@ RUN set -eux; \
 FROM alpine:{{ alpine_version }}
 
 RUN apk add --no-cache ca-certificates
+{{ ) elif is_stable_slim then ( -}}
+FROM debian:stable-slim
+
+RUN set -eux; \
+	apt-get update; \
+	apt-get install -y --no-install-recommends \
+		ca-certificates \
+		g++ \
+		gcc \
+		git \
+		libc6-dev \
+		make \
+		mercurial \
+		openssh-client \
+		pkg-config \
+	; \
+# go depends on "gold" explicitly on arm64 # https://github.com/docker-library/golang/issues/570 (go depends on "gold" explicitly on arm64) # https://github.com/golang/go/issues/22040 # ... and as of trixie, "gold" is removed from the "binutils" package: # > WARNING: gold is being removed from binutils, and is deprecated upstream. (and available as "binutils-gold" which is also a virtual on bookworm so we can reasonably be explicit everywhere)
+	dpkgArch="$(dpkg --print-architecture)"; \
+	if [ "$dpkgArch" = 'arm64' ]; then \
+		apt-get install -y --no-install-recommends binutils-gold; \
+	fi; \
+	rm -rf /var/lib/apt/lists/*
 {{ ) else ( -}}
 FROM buildpack-deps:{{ env.variant }}-scm
 
