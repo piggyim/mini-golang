@@ -395,6 +395,7 @@
       "trixie",
       "bookworm",
       "stable-slim",
+      "stable-slim-cgodisabled",
       "alpine3.22",
       "alpine3.21",
       "windows/windowsservercore-ltsc2025",
@@ -799,6 +800,7 @@
       "trixie",
       "bookworm",
       "stable-slim",
+      "stable-slim-cgodisabled",
       "alpine3.22",
       "alpine3.21",
       "windows/windowsservercore-ltsc2025",
@@ -906,6 +908,7 @@
       "trixie",
       "bookworm",
       "stable-slim",
+      "stable-slim-cgodisabled",
       "alpine3.22",
       "alpine3.21"
     ]

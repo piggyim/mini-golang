@@ -5,12 +5,15 @@
 	def is_stable_slim:
 		env.variant == "stable-slim"
 	;
+	def is_stable_slim_cgodisabled:
+		env.variant == "stable-slim-cgodisabled"
+	;
 	def alpine_version:
 		env.variant | ltrimstr("alpine")
 -}}
 {{ if is_alpine then ( -}}
 FROM alpine:{{ alpine_version }} AS build
-{{ ) elif is_stable_slim then ( -}}
+{{ ) elif is_stable_slim or is_stable_slim_cgodisabled then ( -}}
 FROM debian:stable-slim AS build
 {{ ) else ( -}}
 FROM buildpack-deps:{{ env.variant }}-scm AS build
@@ -78,7 +81,7 @@ RUN set -eux; \
 {{ ) end -}}
 	; \
 	arch="$(apk --print-arch)"; \
-{{ ) elif is_stable_slim then ( -}}
+{{ ) elif is_stable_slim or is_stable_slim_cgodisabled then ( -}}
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
 		ca-certificates \
@@ -227,6 +230,17 @@ RUN set -eux; \
 FROM alpine:{{ alpine_version }}
 
 RUN apk add --no-cache ca-certificates
+{{ ) elif is_stable_slim_cgodisabled then ( -}}
+FROM debian:stable-slim
+
+RUN set -eux; \
+	apt-get update; \
+	apt-get install -y --no-install-recommends \
+		ca-certificates \
+		git \
+		openssh-client \
+	; \
+	rm -rf /var/lib/apt/lists/*
 {{ ) elif is_stable_slim then ( -}}
 FROM debian:stable-slim
 
