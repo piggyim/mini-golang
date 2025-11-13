@@ -66,12 +66,10 @@ getArches() {
 getArches 'golang'
 
 cat <<-EOH
-# this file is generated via https://github.com/docker-library/golang/blob/$(fileCommit "$self")/$self
+# this file is generated via https://github.com/nctuming/golang-mini/blob/$(fileCommit "$self")/$self
 
-Maintainers: Tianon Gravi <admwiggin@gmail.com> (@tianon),
-             Joseph Ferguson <yosifkit@gmail.com> (@yosifkit),
-             Johan Euphrosine <proppy@google.com> (@proppy)
-GitRepo: https://github.com/docker-library/golang.git
+Maintainers: Community Fork <community@golang-mini.org>
+GitRepo: https://github.com/nctuming/golang-mini.git
 Builder: buildkit
 EOH
 
